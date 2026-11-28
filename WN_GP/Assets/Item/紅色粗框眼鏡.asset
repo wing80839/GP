@@ -10,8 +10,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 54d46b9ba171157488679e3d2c6d83e4, type: 3}
-  m_Name: "\u773C\u93E1"
+  m_Name: "\u7D05\u8272\u7C97\u6846\u773C\u93E1"
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: "\u9053\u5177"
+  itemName: "\u7D05\u8272\u7C97\u6846\u773C\u93E1"
   icon: {fileID: 0}
-  description: 
+  description: "\u72D0\u72F8\u907A\u843D\u5728\u904A\u6A02\u5BA4\u7684\u7D05\u8272\u7C97\u6846\u773C\u93E1\u3002"

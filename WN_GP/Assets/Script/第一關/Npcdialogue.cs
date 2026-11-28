@@ -20,6 +20,8 @@ using UnityEngine.EventSystems;
 //   [IF:記號 -> 標籤] 如果已經有這個記號，就跳到標籤；沒有就繼續往下
 //   [IFITEM:道具名 -> 標籤] 如果背包裡有這個道具（看 Item Name），就跳到標籤
 //   [TAKE:道具名]     從背包拿走這個道具（例如交給 NPC）
+//   [GIVE:道具名]     把道具放進背包（道具要先拖進 Inspector 的 Give Items 清單）
+//   [QUEST:任務文字]  更新畫面上的任務指引（[QUEST:] 不加文字 = 清除）
 //   一句話裡要換行用 <br>
 public class NPCDialogue : MonoBehaviour, Interactable
 {
@@ -56,6 +58,9 @@ public class NPCDialogue : MonoBehaviour, Interactable
     [Header("立繪對應表（名字 → 圖片）")]
     [SerializeField] private PortraitData[] portraits;
 
+    [Header("可以給玩家的道具（文本裡寫 [GIVE:道具名] 時用）")]
+    [SerializeField] private ItemData[] giveItems;
+
     [Header("事件（文本裡寫 [EVENT:名字] 時觸發）")]
     [SerializeField] private NamedEvent[] events;
 
@@ -83,7 +88,7 @@ public class NPCDialogue : MonoBehaviour, Interactable
 
     // ── 內部資料 ─────────────────────────────────────────────
 
-    private enum EntryType { Line, Choice, Label, Goto, End, Event, Set, If, IfItem, Take }
+    private enum EntryType { Line, Choice, Label, Goto, End, Event, Set, If, IfItem, Take, Quest, Give }
 
     private class Entry
     {
@@ -105,6 +110,30 @@ public class NPCDialogue : MonoBehaviour, Interactable
 
     // 多個 NPC 共用同一個對話框時，只讓正在對話的那個回應點擊
     private static NPCDialogue _active;
+    private bool _skipping;
+
+    // ── 跳過劇情 ─────────────────────────────────────────────
+    // 跳到下一個選項（或對話結束）。中間的 [EVENT]、[SET]、[QUEST]、[TAKE] 等都照常執行，
+    // 只是台詞不顯示，所以跳過也不會漏掉劇情進度。
+
+    // 現在有沒有可以跳過的對話（選項出現時不能跳）
+    public static bool CanSkip =>
+        _active != null && !(_active.optionsPanel != null && _active.optionsPanel.activeSelf);
+
+    public static void SkipActive()
+    {
+        if (CanSkip) _active.Skip();
+    }
+
+    public void Skip()
+    {
+        if (_active != this) return;
+        if (optionsPanel && optionsPanel.activeSelf) return;
+        _skipping = true;
+        _index++;
+        Advance();
+        _skipping = false;
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatic() => _active = null;
@@ -207,6 +236,12 @@ public class NPCDialogue : MonoBehaviour, Interactable
                     case "TAKE":
                         _entries.Add(new Entry { type = EntryType.Take, text = value });
                         continue;
+                    case "GIVE":
+                        _entries.Add(new Entry { type = EntryType.Give, text = value });
+                        continue;
+                    case "QUEST":
+                        _entries.Add(new Entry { type = EntryType.Quest, text = value });
+                        continue;
                     case "IF":
                     case "IFITEM":
                         {
@@ -260,6 +295,10 @@ public class NPCDialogue : MonoBehaviour, Interactable
     public void TriggerAction()
     {
         if (_active != null && _active != this) return;
+
+        // 剛被打開的 NPC（例如同一瞬間 SetActive 又觸發），Start 還沒跑，先把文本讀進來
+        if (_entries.Count == 0 && dialogueFile != null) ParseDialogueFile();
+
         _active = this;
 
         _index = 0;
@@ -278,6 +317,12 @@ public class NPCDialogue : MonoBehaviour, Interactable
         if (_triggeredOnce) return;
         _triggeredOnce = true;
         TriggerAction();
+    }
+
+    // 背包裡有這個道具才開始對話（例如帶著眼鏡走進房間，自動交給阿狸）
+    public void TriggerIfHasItem(string itemName)
+    {
+        if (FindItem(itemName) != null) TriggerAction();
     }
 
     // 換成另一份對話文本（例如劇情進展後，同一個 NPC 說新的話）
@@ -305,12 +350,13 @@ public class NPCDialogue : MonoBehaviour, Interactable
     private void Advance()
     {
         int guard = 0;
-        while (_index < _entries.Count && guard++ < 1000)
+        while (_index < _entries.Count && guard++ < 5000)
         {
             var e = _entries[_index];
             switch (e.type)
             {
                 case EntryType.Line:
+                    if (_skipping) { _index++; continue; }   // 跳過中：台詞直接略過
                     if (dialoguePanel) dialoguePanel.SetActive(true);
                     ShowLine(e);
                     return;
@@ -355,6 +401,23 @@ public class NPCDialogue : MonoBehaviour, Interactable
                     else
                         _index++;
                     continue;
+
+                case EntryType.Quest:
+                    QuestUI.Set(e.text.Replace("<br>", "\n"));
+                    _index++;
+                    continue;
+
+                case EntryType.Give:
+                    {
+                        ItemData give = null;
+                        if (giveItems != null)
+                            foreach (var it in giveItems)
+                                if (it != null && (it.itemName == e.text || it.name == e.text)) { give = it; break; }
+                        if (give != null && Inventory.Instance != null) Inventory.Instance.Add(give);
+                        else Debug.LogWarning($"[對話] 找不到要給的道具「{e.text}」，請把它拖進 Give Items 清單");
+                        _index++;
+                        continue;
+                    }
 
                 case EntryType.Take:
                     {

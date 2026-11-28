@@ -2,17 +2,22 @@
 
 public class Player : MonoBehaviour
 {
-    
-
-    [Header("移動速度")]
+    [Header("移動")]
+    [Tooltip("取消勾選 = 小狼不會用鍵盤走路（點擊解謎遊戲用）")]
+    public bool canWalk = true;
     public float speed;
     public bool restrictToFourDirections = true;
 
-    // 外部可控制是否停止移動（選項介面開啟時用）
+    // 外部可控制是否停止移動（對話、劇情、選單開啟時用）
+    // 其他程式（對話、鏡頭、物品欄…）都靠這個判斷「現在是不是在對話中」，請保留
     public static bool CanMove = true;
 
     private Animator _animator;
     private Vector2 _moveDir;
+
+    // 每次按 Play 重新開始時，確保一開始是可以操作的
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatic() => CanMove = true;
 
     void Start()
     {
@@ -22,16 +27,14 @@ public class Player : MonoBehaviour
     void Update()
     {
         HandleMovement();
-        
     }
 
     void HandleMovement()
     {
-        // 不能移動時，動畫歸零並直接返回
-        if (!CanMove)
+        // 不能移動（對話中），或設定成不走路 → 動畫歸零
+        if (!CanMove || !canWalk)
         {
-            _animator.SetFloat("DirX", 0f);
-            _animator.SetFloat("DirY", 0f);
+            SetAnim(0f, 0f);
             return;
         }
 
@@ -52,21 +55,18 @@ public class Player : MonoBehaviour
         transform.Translate(direction * speed * Time.deltaTime);
 
         if (_moveDir.magnitude < 0.1f)
-        {
-            _animator.SetFloat("DirX", 0f);
-            _animator.SetFloat("DirY", 0f);
-        }
+            SetAnim(0f, 0f);
         else if (Mathf.Abs(_moveDir.y) >= Mathf.Abs(_moveDir.x))
-        {
-            _animator.SetFloat("DirX", 0f);
-            _animator.SetFloat("DirY", _moveDir.y);
-        }
+            SetAnim(0f, _moveDir.y);
         else
-        {
-            _animator.SetFloat("DirX", _moveDir.x);
-            _animator.SetFloat("DirY", 0f);
-        }
+            SetAnim(_moveDir.x, 0f);
     }
 
-   
+    // 有 Animator 才設定動畫，沒有就略過（不會再報錯）
+    private void SetAnim(float x, float y)
+    {
+        if (_animator == null) return;
+        _animator.SetFloat("DirX", x);
+        _animator.SetFloat("DirY", y);
+    }
 }

@@ -82,6 +82,13 @@ public class ObjectInteraction : MonoBehaviour, Interactable
     [Header("帶走")]
     [SerializeField] private bool hideAfterPickUp = true;   // 對話結束後讓物件消失
 
+    [Header("帶走之後（物件留著、改說別的話，例如玩具櫃拿走眼鏡後）")]
+    [Tooltip("用任何一個 PickUp 選項拿走東西後，改說這些。留空 = 照舊說主對話")]
+    [TextArea(2, 5)]
+    [SerializeField] private string[] afterPickUpLines;
+    [Tooltip("拿走東西後改用這組選項。留空 = 照舊用上面的 Options")]
+    [SerializeField] private OptionData[] afterPickUpOptions;
+
     [Header("使用道具")]
     [Tooltip("背包是空的時候，不顯示「使用」選項")]
     [SerializeField] private bool hideUseWhenBagEmpty = true;
@@ -170,7 +177,7 @@ public class ObjectInteraction : MonoBehaviour, Interactable
 
         _openingIndex = 0;
         _showingResult = false;
-        _currentOptions = options;
+        _currentOptions = CurrentOptions();
 
         if (_canvas) _canvas.gameObject.SetActive(true);
         if (optionsPanel) optionsPanel.SetActive(false);
@@ -182,6 +189,8 @@ public class ObjectInteraction : MonoBehaviour, Interactable
         // 已經拿過道具 → 改說 afterGivenLines
         if (_locked)
             _activeOpening = lockedLines;
+        else if (_pickedUpAny && afterPickUpLines != null && afterPickUpLines.Length > 0)
+            _activeOpening = afterPickUpLines;
         else if (_given && afterGivenLines != null && afterGivenLines.Length > 0)
             _activeOpening = afterGivenLines;
         else
@@ -227,7 +236,7 @@ public class ObjectInteraction : MonoBehaviour, Interactable
             if (show)
             {
                 dialoguePanel.SetActive(false);
-                ShowOptions(options);
+                ShowOptions(CurrentOptions());
             }
             else
             {
@@ -332,6 +341,14 @@ public class ObjectInteraction : MonoBehaviour, Interactable
 
     // ── 帶走 ─────────────────────────────────────────────────
 
+    private bool _pickedUpAny;   // 有沒有用 PickUp 拿走過東西
+
+    // 拿走東西後，如果有設定 afterPickUpOptions 就改用那組
+    private OptionData[] CurrentOptions() =>
+        (_pickedUpAny && afterPickUpOptions != null && afterPickUpOptions.Length > 0)
+            ? afterPickUpOptions
+            : options;
+
     private void DoPickUp(OptionData opt)
     {
         if (opt.item == null)
@@ -343,6 +360,7 @@ public class ObjectInteraction : MonoBehaviour, Interactable
 
         Inventory.Instance.Add(opt.item);
         opt.used = true;
+        _pickedUpAny = true;
         _itemName = opt.item.itemName;
         if (hideAfterPickUp) _hideOnClose = true;
 
@@ -368,10 +386,26 @@ public class ObjectInteraction : MonoBehaviour, Interactable
             return;
         }
 
-        InventoryUI.Instance.OpenForSelection(
-            "要使用哪個道具？",
-            item => OnItemChosen(item, layer),
-            () => ShowOptions(layer));      // 按關閉 → 回到選項
+        // 優先用物品欄；沒有物品欄才用舊的背包
+        if (ItemBar.Instance != null)
+        {
+            ItemBar.Instance.OpenForSelection(
+                "要使用哪個道具？",
+                item => OnItemChosen(item, layer),
+                () => ShowOptions(layer));  // 按取消 → 回到選項
+        }
+        else if (InventoryUI.Instance != null)
+        {
+            InventoryUI.Instance.OpenForSelection(
+                "要使用哪個道具？",
+                item => OnItemChosen(item, layer),
+                () => ShowOptions(layer));
+        }
+        else
+        {
+            Debug.LogError("[物件] 場景裡沒有 ItemBar（也沒有背包），沒辦法選道具");
+            ShowOptions(layer);
+        }
     }
 
     private void OnItemChosen(ItemData item, OptionData[] layer)

@@ -1,4 +1,6 @@
+﻿using System;
 using UnityEngine;
+using UnityEngine.Events;
 
 // 用螢幕上的左右箭頭，讓攝影機在幾個指定的定點之間移動。
 // 掛在要移動的攝影機上（Cinemachine 鏡頭或一般 Camera 都可以）。
@@ -18,6 +20,20 @@ public class CameraPan : MonoBehaviour
     [Header("移動")]
     [Tooltip("移動速度（每秒幾個單位）")]
     [SerializeField] private float speed = 10f;
+
+    [Serializable]
+    public class ArriveEvent
+    {
+        [Tooltip("移到第幾個定點時觸發（0 = 定點 0）")]
+        public int pointIndex;
+        [Tooltip("打勾 = 只觸發一次")]
+        public bool onlyOnce = true;
+        public UnityEvent onArrive;
+        [NonSerialized] public bool fired;
+    }
+
+    [Header("到達定點時觸發（例如走到櫃檯自動開始對話）")]
+    [SerializeField] private ArriveEvent[] arriveEvents;
 
     [Header("箭頭按鈕（可留空）")]
     [Tooltip("在最左邊時會自動隱藏")]
@@ -72,7 +88,11 @@ public class CameraPan : MonoBehaviour
         Vector2 now = transform.localPosition;
         Vector2 target = points[_index];
         if (now != target)
-            SetPosition(Vector2.MoveTowards(now, target, speed * Time.deltaTime));
+        {
+            Vector2 next = Vector2.MoveTowards(now, target, speed * Time.deltaTime);
+            SetPosition(next);
+            if (next == target) FireArrive(_index);   // 剛好走到這個定點
+        }
 
         UpdateArrows();
     }
@@ -82,6 +102,19 @@ public class CameraPan : MonoBehaviour
         // 這個鏡頭沒在用的時候，箭頭也一起藏起來
         if (leftArrow) leftArrow.SetActive(false);
         if (rightArrow) rightArrow.SetActive(false);
+    }
+
+    private void FireArrive(int index)
+    {
+        if (arriveEvents == null) return;
+        foreach (var ev in arriveEvents)
+        {
+            if (ev == null || ev.pointIndex != index) continue;
+            if (ev.onlyOnce && ev.fired) continue;
+            ev.fired = true;
+            Debug.Log($"[鏡頭] 「{name}」到達定點 {index}，觸發事件");
+            ev.onArrive?.Invoke();
+        }
     }
 
     // ── 給按鈕呼叫 ───────────────────────────────────────────
