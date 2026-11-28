@@ -12939,7 +12939,7 @@ Transform:
   m_GameObject: {fileID: 377854246}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -1.7000008, y: -1.7000008, z: -10}
+  m_LocalPosition: {x: -2.9, y: -1.7000008, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -12958,9 +12958,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraPan
   points:
-  - {x: -25.1, y: -1.7}
-  - {x: -21.43, y: -1.7}
-  - {x: -14.35, y: -1.7}
+  - {x: -5.4, y: -1.7}
+  - {x: 5.37, y: -1.7}
   startIndex: 0
   snapOnStart: 1
   speed: 10
@@ -53585,7 +53584,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ObjectInteraction
   openingLines:
-  - "\u662F\u5426\u9032\u5165\u623F\u9593?"
+  - "\u662F\u5426\u9032\u5165\u72D0\u72F8\u623F\u9593?"
   startLocked: 0
   lockedLines: []
   showOptionsWhenLocked: 0
