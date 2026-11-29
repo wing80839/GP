@@ -6,14 +6,7 @@
   <component name="ChangeListManager">
     <list default="true" id="c87600ff-7bef-4ed3-87eb-697061aac49a" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/.idea.WN_GP/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.WN_GP/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/Script/ItemBar.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Script/ItemBar.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/場景物件/fhthsdg.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/場景物件/fhthsdg.png.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/場景物件/插圖.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/場景物件/插圖.png.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/暫定素材包/文本/[NPC櫃檯小姐].txt" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/暫定素材包/文本/[NPC櫃檯小姐].txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/暫定素材包/文本/[NPC黃狐狸房間對話].txt" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/暫定素材包/文本/[NPC黃狐狸房間對話].txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/暫定素材包/文本/狐狸_眼鏡.txt" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/暫定素材包/文本/狐狸_眼鏡.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/遊戲場景/第一關.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/遊戲場景/第一關.unity" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -126,7 +119,7 @@
       <workItem from="1794663910937" duration="463000" />
       <workItem from="1795501306980" duration="2023000" />
       <workItem from="1795925892245" duration="3108000" />
-      <workItem from="1795957608562" duration="2273000" />
+      <workItem from="1795957608562" duration="3469000" />
     </task>
     <servers />
   </component>
