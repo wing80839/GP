@@ -4,7 +4,13 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="c87600ff-7bef-4ed3-87eb-697061aac49a" name="Changes" comment="" />
+    <list default="true" id="c87600ff-7bef-4ed3-87eb-697061aac49a" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.WN_GP/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.WN_GP/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Script/第一關/Npcdialogue.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Script/第一關/Npcdialogue.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/暫定素材包/Unity-TMPro-Chinese-Font-master/Unity-TMPro-Chinese-Font-master/FontUpdatePackage.sln.meta" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/暫定素材包/文本/[NPC櫃檯小姐].txt" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/暫定素材包/文本/[NPC櫃檯小姐].txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/遊戲場景/第一關.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/遊戲場景/第一關.unity" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -115,6 +121,7 @@
       <workItem from="1794207784397" duration="2481000" />
       <workItem from="1794663910937" duration="463000" />
       <workItem from="1795501306980" duration="2023000" />
+      <workItem from="1795925892245" duration="2592000" />
     </task>
     <servers />
   </component>

@@ -244,22 +244,22 @@ public class NPCDialogue : MonoBehaviour, Interactable
                         continue;
                     case "IF":
                     case "IFITEM":
+                    {
+                        int arrow = value.LastIndexOf("->", StringComparison.Ordinal);
+                        if (arrow < 0)
                         {
-                            int arrow = value.LastIndexOf("->", StringComparison.Ordinal);
-                            if (arrow < 0)
-                            {
-                                Debug.LogWarning($"[對話] {dialogueFile.name}：[IF:{value}] 要寫成 [IF:記號 -> 標籤]");
-                                continue;
-                            }
-                            var ifEntry = new Entry
-                            {
-                                type = key == "IFITEM" ? EntryType.IfItem : EntryType.If,
-                                text = value.Substring(0, arrow).Trim()
-                            };
-                            ifEntry.choiceTargets.Add(value.Substring(arrow + 2).Trim());
-                            _entries.Add(ifEntry);
+                            Debug.LogWarning($"[對話] {dialogueFile.name}：[IF:{value}] 要寫成 [IF:記號 -> 標籤]");
                             continue;
                         }
+                        var ifEntry = new Entry
+                        {
+                            type = key == "IFITEM" ? EntryType.IfItem : EntryType.If,
+                            text = value.Substring(0, arrow).Trim()
+                        };
+                        ifEntry.choiceTargets.Add(value.Substring(arrow + 2).Trim());
+                        _entries.Add(ifEntry);
+                        continue;
+                    }
                 }
                 // 不認得的 [ ] 就當成一般台詞
             }
@@ -294,7 +294,12 @@ public class NPCDialogue : MonoBehaviour, Interactable
 
     public void TriggerAction()
     {
-        if (_active != null && _active != this) return;
+        if (_active != null && _active != this)
+        {
+            Debug.LogWarning($"[對話] 「{name}」沒開始：「{_active.name}」的對話還沒結束");
+            return;
+        }
+        if (dialogueFile == null) Debug.LogWarning($"[對話] 「{name}」沒有設定 Dialogue File");
 
         // 剛被打開的 NPC（例如同一瞬間 SetActive 又觸發），Start 還沒跑，先把文本讀進來
         if (_entries.Count == 0 && dialogueFile != null) ParseDialogueFile();
@@ -317,6 +322,12 @@ public class NPCDialogue : MonoBehaviour, Interactable
         if (_triggeredOnce) return;
         _triggeredOnce = true;
         TriggerAction();
+    }
+
+    // 還沒有這個記號才開始對話（例如：還沒騙過櫃檯小姐，每次經過都會被攔下來）
+    public void TriggerUnlessFlag(string flag)
+    {
+        if (!GameFlags.Has(flag)) TriggerAction();
     }
 
     // 背包裡有這個道具才開始對話（例如帶著眼鏡走進房間，自動交給阿狸）
@@ -408,25 +419,25 @@ public class NPCDialogue : MonoBehaviour, Interactable
                     continue;
 
                 case EntryType.Give:
-                    {
-                        ItemData give = null;
-                        if (giveItems != null)
-                            foreach (var it in giveItems)
-                                if (it != null && (it.itemName == e.text || it.name == e.text)) { give = it; break; }
-                        if (give != null && Inventory.Instance != null) Inventory.Instance.Add(give);
-                        else Debug.LogWarning($"[對話] 找不到要給的道具「{e.text}」，請把它拖進 Give Items 清單");
-                        _index++;
-                        continue;
-                    }
+                {
+                    ItemData give = null;
+                    if (giveItems != null)
+                        foreach (var it in giveItems)
+                            if (it != null && (it.itemName == e.text || it.name == e.text)) { give = it; break; }
+                    if (give != null && Inventory.Instance != null) Inventory.Instance.Add(give);
+                    else Debug.LogWarning($"[對話] 找不到要給的道具「{e.text}」，請把它拖進 Give Items 清單");
+                    _index++;
+                    continue;
+                }
 
                 case EntryType.Take:
-                    {
-                        var item = FindItem(e.text);
-                        if (item != null) Inventory.Instance.Remove(item);
-                        else Debug.LogWarning($"[對話] 背包裡沒有「{e.text}」，沒辦法拿走");
-                        _index++;
-                        continue;
-                    }
+                {
+                    var item = FindItem(e.text);
+                    if (item != null) Inventory.Instance.Remove(item);
+                    else Debug.LogWarning($"[對話] 背包裡沒有「{e.text}」，沒辦法拿走");
+                    _index++;
+                    continue;
+                }
             }
         }
 
