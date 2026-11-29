@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 104803aa47b2e9446be6e09db82065c4
+guid: 105cdb4072d6c9545a3051f1de1a9a2e
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 8465292656178811096
-    second: "\u63D2\u5716_0"
+      213: 8737506708246519093
+    second: 1u3_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -24,7 +24,7 @@ TextureImporter:
     heightScale: 0.25
     normalMapFilter: 0
     flipGreenChannel: 0
-  isReadable: 1
+  isReadable: 0
   streamingMipmaps: 0
   streamingMipmapsPriority: 0
   vTOnly: 0
@@ -57,7 +57,7 @@ TextureImporter:
   alphaUsage: 1
   alphaIsTransparency: 1
   spriteTessellationDetail: -1
-  textureType: 7
+  textureType: 8
   textureShape: 1
   singleChannelComponent: 0
   flipbookRows: 1
@@ -113,13 +113,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: "\u63D2\u5716_0"
+      name: 1u3_0
       rect:
         serializedVersion: 2
-        x: 9
-        y: 12
-        width: 42
-        height: 46
+        x: 1849
+        y: 348
+        width: 71
+        height: 551
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -128,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 8d0d24bd1d2ca7570800000000000000
-      internalID: 8465292656178811096
+      spriteID: 53d50afce0cd14970800000000000000
+      internalID: 8737506708246519093
       vertices: []
       indices: 
       edges: []
@@ -148,7 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      "\u63D2\u5716_0": 8465292656178811096
+      1u3_0: 8737506708246519093
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

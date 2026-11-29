@@ -26,6 +26,10 @@ public class ItemBar : MonoBehaviour
     [SerializeField] private Transform slotContainer;
     [Tooltip("道具格子 Prefab（掛 InventorySlotUI）")]
     [SerializeField] private InventorySlotUI slotPrefab;
+    [Tooltip("沒有 Slot Prefab 時，程式自己做的格子大小")]
+    [SerializeField] private Vector2 autoSlotSize = new Vector2(100f, 100f);
+    [Tooltip("自己做的格子上，道具名稱用的字型（要支援中文；留空 = 用說明文字的字型）")]
+    [SerializeField] private TMP_FontAsset labelFont;
     [Tooltip("點道具時顯示說明（可留空）")]
     [SerializeField] private TMP_Text descriptionText;
 
@@ -97,17 +101,78 @@ public class ItemBar : MonoBehaviour
 
     private void Refresh()
     {
-        if (!IsOpen || slotContainer == null || slotPrefab == null || Inventory.Instance == null) return;
+        if (!IsOpen) return;
+        if (slotContainer == null) { Debug.LogError("[物品欄] ItemBar 的 Slot Container 沒有設定（要拖入選單裡放格子的物件）"); return; }
+        if (Inventory.Instance == null) { Debug.LogError("[物品欄] 場景裡找不到 Inventory"); return; }
+
+        Debug.Log($"[物品欄] 顯示 {Inventory.Instance.Items.Count} 個道具到「{slotContainer.name}」");
 
         foreach (var s in _slots) if (s) Destroy(s);
         _slots.Clear();
 
         foreach (var item in Inventory.Instance.Items)
         {
-            var slot = Instantiate(slotPrefab, slotContainer);
-            slot.Setup(item, OnSlotClicked);
-            _slots.Add(slot.gameObject);
+            if (slotPrefab != null)
+            {
+                var slot = Instantiate(slotPrefab, slotContainer);
+                slot.Setup(item, OnSlotClicked);
+                _slots.Add(slot.gameObject);
+            }
+            else
+            {
+                _slots.Add(MakeSlot(item));   // 沒有 Prefab → 程式自己做一個格子
+            }
         }
+    }
+
+    // 不用 Prefab，直接做一個格子：底圖 + 道具圖示 + 道具名稱
+    private GameObject MakeSlot(ItemData item)
+    {
+        var go = new GameObject($"道具_{item.itemName}", typeof(RectTransform), typeof(Image), typeof(Button));
+        go.transform.SetParent(slotContainer, false);
+        ((RectTransform)go.transform).sizeDelta = autoSlotSize;
+
+        var bg = go.GetComponent<Image>();
+        bg.color = new Color(1f, 1f, 1f, 0.6f);            // 半透明白底
+
+        go.GetComponent<Button>().onClick.AddListener(() => OnSlotClicked(item));
+
+        // 圖示
+        if (item.icon != null)
+        {
+            var iconGo = new GameObject("圖示", typeof(RectTransform), typeof(Image));
+            iconGo.transform.SetParent(go.transform, false);
+            var rt = (RectTransform)iconGo.transform;
+            rt.anchorMin = new Vector2(0f, 0.25f);
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = new Vector2(6f, 0f);
+            rt.offsetMax = new Vector2(-6f, -6f);
+            var img = iconGo.GetComponent<Image>();
+            img.sprite = item.icon;
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+        }
+
+        // 名稱
+        var textGo = new GameObject("名稱", typeof(RectTransform), typeof(TextMeshProUGUI));
+        textGo.transform.SetParent(go.transform, false);
+        var trt = (RectTransform)textGo.transform;
+        trt.anchorMin = Vector2.zero;
+        trt.anchorMax = new Vector2(1f, item.icon != null ? 0.25f : 1f);
+        trt.offsetMin = new Vector2(2f, 2f);
+        trt.offsetMax = new Vector2(-2f, -2f);
+        var tmp = textGo.GetComponent<TextMeshProUGUI>();
+        var font = labelFont != null ? labelFont : (descriptionText != null ? descriptionText.font : null);
+        if (font != null) tmp.font = font;
+        tmp.text = item.itemName;
+        tmp.color = Color.black;
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.enableAutoSizing = true;
+        tmp.fontSizeMin = 10;
+        tmp.fontSizeMax = 24;
+        tmp.raycastTarget = false;
+
+        return go;
     }
 
     private void OnSlotClicked(ItemData item)
