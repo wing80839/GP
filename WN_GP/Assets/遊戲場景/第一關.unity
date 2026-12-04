@@ -4977,6 +4977,7 @@ MonoBehaviour:
   entryPoint: -1
   waitForDialogueEnd: 1
   clickToSwitch: 0
+  useTransition: 1
   onSwitched:
     m_PersistentCalls:
       m_Calls:
@@ -5218,6 +5219,7 @@ MonoBehaviour:
   entryPoint: 2
   waitForDialogueEnd: 1
   clickToSwitch: 1
+  useTransition: 1
   onSwitched:
     m_PersistentCalls:
       m_Calls: []
@@ -13778,7 +13780,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &400419885
 Transform:
   m_ObjectHideFlags: 0
@@ -14094,6 +14096,7 @@ MonoBehaviour:
   entryPoint: 0
   waitForDialogueEnd: 1
   clickToSwitch: 1
+  useTransition: 1
   onSwitched:
     m_PersistentCalls:
       m_Calls: []
@@ -15180,6 +15183,7 @@ MonoBehaviour:
   entryPoint: 1
   waitForDialogueEnd: 1
   clickToSwitch: 1
+  useTransition: 1
   onSwitched:
     m_PersistentCalls:
       m_Calls: []
@@ -16781,6 +16785,7 @@ MonoBehaviour:
   entryPoint: -1
   waitForDialogueEnd: 1
   clickToSwitch: 1
+  useTransition: 1
   onSwitched:
     m_PersistentCalls:
       m_Calls:
@@ -18587,7 +18592,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!81 &519420029
 AudioListener:
   m_ObjectHideFlags: 0
@@ -28713,6 +28718,7 @@ MonoBehaviour:
   entryPoint: 2
   waitForDialogueEnd: 1
   clickToSwitch: 0
+  useTransition: 1
   onSwitched:
     m_PersistentCalls:
       m_Calls: []
@@ -33368,6 +33374,7 @@ MonoBehaviour:
   entryPoint: 0
   waitForDialogueEnd: 1
   clickToSwitch: 1
+  useTransition: 1
   onSwitched:
     m_PersistentCalls:
       m_Calls: []
@@ -36914,6 +36921,7 @@ MonoBehaviour:
   entryPoint: 2
   waitForDialogueEnd: 1
   clickToSwitch: 1
+  useTransition: 1
   onSwitched:
     m_PersistentCalls:
       m_Calls: []
@@ -45253,6 +45261,7 @@ MonoBehaviour:
   entryPoint: 2
   waitForDialogueEnd: 1
   clickToSwitch: 1
+  useTransition: 1
   onSwitched:
     m_PersistentCalls:
       m_Calls: []
@@ -46508,6 +46517,7 @@ MonoBehaviour:
   entryPoint: 2
   waitForDialogueEnd: 1
   clickToSwitch: 0
+  useTransition: 1
   onSwitched:
     m_PersistentCalls:
       m_Calls:
@@ -51882,6 +51892,7 @@ MonoBehaviour:
   entryPoint: -1
   waitForDialogueEnd: 1
   clickToSwitch: 1
+  useTransition: 1
   onSwitched:
     m_PersistentCalls:
       m_Calls: []
@@ -53865,6 +53876,7 @@ MonoBehaviour:
   entryPoint: -1
   waitForDialogueEnd: 1
   clickToSwitch: 1
+  useTransition: 1
   onSwitched:
     m_PersistentCalls:
       m_Calls: []
@@ -58102,6 +58114,7 @@ MonoBehaviour:
   entryPoint: 2
   waitForDialogueEnd: 1
   clickToSwitch: 1
+  useTransition: 1
   onSwitched:
     m_PersistentCalls:
       m_Calls: []
@@ -58712,6 +58725,7 @@ MonoBehaviour:
   entryPoint: 2
   waitForDialogueEnd: 1
   clickToSwitch: 1
+  useTransition: 1
   onSwitched:
     m_PersistentCalls:
       m_Calls: []
@@ -69114,6 +69128,7 @@ MonoBehaviour:
   entryPoint: 1
   waitForDialogueEnd: 1
   clickToSwitch: 1
+  useTransition: 1
   onSwitched:
     m_PersistentCalls:
       m_Calls: []
@@ -72292,6 +72307,7 @@ MonoBehaviour:
   entryPoint: -1
   waitForDialogueEnd: 1
   clickToSwitch: 0
+  useTransition: 1
   onSwitched:
     m_PersistentCalls:
       m_Calls: []
@@ -76431,6 +76447,7 @@ MonoBehaviour:
   entryPoint: 0
   waitForDialogueEnd: 1
   clickToSwitch: 1
+  useTransition: 1
   onSwitched:
     m_PersistentCalls:
       m_Calls: []
@@ -76788,6 +76805,7 @@ MonoBehaviour:
   entryPoint: 0
   waitForDialogueEnd: 1
   clickToSwitch: 1
+  useTransition: 1
   onSwitched:
     m_PersistentCalls:
       m_Calls: []
@@ -81867,6 +81885,7 @@ MonoBehaviour:
   entryPoint: 0
   waitForDialogueEnd: 1
   clickToSwitch: 1
+  useTransition: 1
   onSwitched:
     m_PersistentCalls:
       m_Calls: []

@@ -100,6 +100,19 @@ public class TransitionManager : MonoBehaviour
             centerViewport ?? new Vector2(0.5f, 0.5f)));
     }
  
+    /// <summary>目前是否正在播放轉場（給其他腳本判斷要不要擋住點擊）。</summary>
+    public bool IsPlaying { get; private set; }
+
+    /// <summary>淡出(收合變黑)，可以 yield return 等它播完。例如同場景切換鏡頭前使用。</summary>
+    public IEnumerator FadeOutAndWait(Vector2? centerViewport = null)
+    {
+        if (currentRoutine != null) { StopCoroutine(currentRoutine); currentRoutine = null; }
+        yield return FadeRoutine(
+            maxRadius, 0f,
+            fadeInEndColor, fadeInStartColor,
+            centerViewport ?? new Vector2(0.5f, 0.5f));
+    }
+
     /// <summary>先淡出蓋黑畫面，再載入指定場景(常用於換關卡)。</summary>
     public IEnumerator FadeOutThenLoadScene(string sceneName, Vector2? centerViewport = null)
     {
@@ -112,6 +125,7 @@ public class TransitionManager : MonoBehaviour
  
     private IEnumerator FadeRoutine(float fromRadius, float toRadius, Color fromColor, Color toColor, Vector2 center)
     {
+        IsPlaying = true;
         fadeImage.enabled = true;
         UpdateAspectRatio();
         fadeMaterial.SetVector(CenterID, center);
@@ -131,6 +145,7 @@ public class TransitionManager : MonoBehaviour
  
         fadeMaterial.SetFloat(RadiusID, toRadius);
         fadeMaterial.SetColor(ColorID, toColor);
+        IsPlaying = false;
  
         // 淡入完成(洞已擴大到蓋滿螢幕) -> 可以關閉 Image 省效能
         if (Mathf.Approximately(toRadius, maxRadius))

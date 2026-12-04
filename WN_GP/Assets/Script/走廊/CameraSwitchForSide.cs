@@ -24,6 +24,9 @@ public class CameraSwitchForSide : MonoBehaviour, Interactable
     [Tooltip("滑鼠直接點這個物件的碰撞箱就切換")]
     [SerializeField] private bool clickToSwitch = true;
 
+    [Tooltip("切換時播放橢圓轉場（收合變黑 → 切鏡頭 → 張開）。需要場景裡有 TransitionManager，沒有的話就直接切換")]
+    [SerializeField] private bool useTransition = true;
+
     [Tooltip("切換完成後要做的事，例如換提示文字、播新的劇情")]
     [SerializeField] private UnityEvent onSwitched;
 
@@ -73,6 +76,11 @@ public class CameraSwitchForSide : MonoBehaviour, Interactable
             Debug.LogWarning("[鏡頭] 背包開著，所以不切換");
             return false;
         }
+        if (TransitionManager.Instance != null && TransitionManager.Instance.IsPlaying)
+        {
+            Debug.LogWarning("[鏡頭] 轉場播放中，所以不切換");
+            return false;
+        }
         return true;
     }
 
@@ -82,6 +90,13 @@ public class CameraSwitchForSide : MonoBehaviour, Interactable
 
         if (waitForDialogueEnd)
             while (!Player.CanMove) yield return null;
+
+        // 轉場：先收合變黑，黑掉之後才切鏡頭
+        var transition = useTransition ? TransitionManager.Instance : null;
+        if (useTransition && transition == null)
+            Debug.LogWarning("[鏡頭] 找不到 TransitionManager，直接切換（沒有轉場）");
+        if (transition != null)
+            yield return transition.FadeOutAndWait();
 
         foreach (var go in turnOff) if (go) go.SetActive(false);
         foreach (var go in turnOn)
@@ -96,6 +111,10 @@ public class CameraSwitchForSide : MonoBehaviour, Interactable
                 if (pan) pan.JumpTo(entryPoint);
             }
         }
+
+        // 再張開（交給 TransitionManager 播，就算這個物件被關掉也會播完）
+        if (transition != null)
+            transition.PlayFadeIn();
 
         Debug.Log($"[鏡頭] 「{name}」切換鏡頭完成");
         _running = false;
